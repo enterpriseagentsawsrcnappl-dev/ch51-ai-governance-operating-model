@@ -1,0 +1,24 @@
+# Local stack: the API plus PostgreSQL 16 with pgvector (use-case register).
+# Run: docker compose up --build   then open http://localhost:19051/docs
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: gov
+      POSTGRES_PASSWORD: gov-local
+      POSTGRES_DB: gov
+    ports: ["25051:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gov -d gov"]
+      interval: 3s
+      retries: 20
+
+  api:
+    build: .
+    environment:
+      GOV_DATABASE_URL: postgresql://gov:gov-local@postgres:5432/gov
+      GOV_MODEL_PROVIDER: offline
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports: ["19051:8000"]
