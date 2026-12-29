@@ -1,7 +1,7 @@
 """HTTP API for the AI governance workspace. Swagger UI at /docs, OpenAPI at /openapi.json.
 
 Callers identify themselves with the X-Principal header set by the gateway; roles decide access.
-A gate moves only on a recorded reviewer decision. PRD: PRD-CH51-AI-GOVERNANCE-OPERATING-MODEL.
+A gate moves only on a recorded reviewer decision.
 """
 
 from __future__ import annotations
@@ -42,8 +42,7 @@ app = FastAPI(
     title="AI Governance Operating Model Workspace (ch51)",
     version="0.1.0",
     description="Registers AI use cases, routes them through review gates in order, drafts review notes that cite "
-                "the criteria, requires a named reviewer's decision at each gate, and produces a quarterly summary. "
-                "PRD: PRD-CH51-AI-GOVERNANCE-OPERATING-MODEL.",
+                "the criteria, requires a named reviewer's decision at each gate, and produces a quarterly summary.",
     lifespan=lifespan,
 )
 

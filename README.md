@@ -6,7 +6,48 @@ approval. At each gate a review assistant checks the gate's criteria and drafts 
 ids. The gate decision stays with a named reviewer whose role matches the gate, and the reviewer cannot be the
 use-case owner. The workflow is a LangGraph graph, so it moves past a gate only on a recorded decision.
 
-PRD: [PRD-CH51-AI-GOVERNANCE-OPERATING-MODEL](../../PRDs/PRD-CH51-AI-GOVERNANCE-OPERATING-MODEL.md)
+## Architecture and flow diagrams
+
+Full versions with notes are in [`docs/`](docs/): [architecture](docs/architecture.md), [request flow](docs/request-flow.md), [agentic flow](docs/agentic-flow.md), and [MCP and tool invocations](docs/mcp-agent-invocations.md).
+
+```mermaid
+flowchart LR
+  GW["Gateway"] --> API["FastAPI routes"]
+  API --> AGENT["ReviewAssistant (LangGraph)"]
+  API --> TOOLS["Register, criteria, decide"]
+  AGENT --> TOOLS
+  AGENT --> LLM["Drafter (offline or Bedrock)"]
+  TOOLS --> STORE["Store (memory or PostgreSQL)"]
+```
+
+```mermaid
+sequenceDiagram
+  participant C as "Client"
+  participant API as "FastAPI"
+  participant AG as "ReviewAssistant"
+  C->>API: POST /v1/use-cases/{id}/advance
+  API->>AG: advance(use_case_id)
+  AG-->>API: status, note for the current gate
+  API-->>C: 200 AdvanceOut
+```
+
+```mermaid
+stateDiagram-v2
+  [*] --> draft
+  draft --> check_decision
+  check_decision --> draft: approved, next gate
+  check_decision --> awaiting_reviewer: no decision
+  check_decision --> rejected: rejected
+  check_decision --> approved: last gate approved
+```
+
+```mermaid
+sequenceDiagram
+  participant H as "MCP host"
+  participant MS as "MCP server"
+  H->>MS: gate.decide(principal_id, use_case_id, gate_id, decision)
+  MS-->>H: recorded, or denied (role must match the gate)
+```
 
 ## Architecture
 

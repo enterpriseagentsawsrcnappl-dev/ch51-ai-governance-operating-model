@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     model_provider: str = "offline"          # "offline" or "bedrock" (review drafts only)
     bedrock_model_id: str = "anthropic.claude-3-5-haiku-20241022-v1:0"
     aws_region: str = "us-east-1"
-    summary_budget_s: float = 60.0           # PRD: quarterly summary in under a minute
+    summary_budget_s: float = 60.0           # quarterly summary in under a minute
 
 
 @lru_cache

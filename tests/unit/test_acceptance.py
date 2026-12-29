@@ -1,4 +1,4 @@
-"""PRD-CH51 acceptance criteria that run offline."""
+"""Acceptance criteria for ch51 that run offline."""
 
 import time
 
